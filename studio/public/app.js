@@ -1,0 +1,115 @@
+const byId = (id) => document.getElementById(id);
+const stageOnly = location.pathname === '/stage';
+document.body.classList.toggle('stage-only', stageOnly);
+
+let room = new URLSearchParams(location.search).get('room');
+if (!stageOnly && !/^[a-f0-9]{32}$/.test(room ?? '')) {
+  try { room = sessionStorage.getItem('robo-bobo-room'); } catch {}
+  if (!/^[a-f0-9]{32}$/.test(room ?? '')) {
+    room = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+  try { sessionStorage.setItem('robo-bobo-room', room); } catch {}
+}
+const query = new URLSearchParams({ room: room ?? '' }).toString();
+const stageUrl = new URL('/stage?' + query, location.origin);
+byId('open-stage').href = stageUrl.href;
+const stage = document.querySelector('.stage');
+const reaction = byId('reaction');
+const connection = byId('connection');
+const commentInput = byId('comment');
+const activity = byId('activity');
+let initialized = false;
+let latestReaction;
+let timer;
+
+function render(state) {
+  byId('score-robo').textContent = state.robo;
+  byId('score-bobo').textContent = state.bobo;
+  byId('empty').hidden = state.events.length > 0;
+  byId('reset').disabled = !state.events.length;
+  activity.replaceChildren(...state.events.map((event) => {
+    const row = document.createElement('li');
+    const badge = document.createElement('span');
+    badge.className = 'tag ' + (event.target ?? 'neutral');
+    badge.textContent = event.target?.toUpperCase() ?? 'CHAT';
+    const comment = document.createElement('span');
+    comment.textContent = event.comment;
+    row.append(badge, comment);
+    return row;
+  }));
+
+  const event = state.events[0];
+  if (!event) clearReaction();
+  if (initialized && event?.target && event.id !== latestReaction) {
+    clearReaction();
+    stage.classList.add('react-' + event.target);
+    reaction.className = 'reaction ' + event.target;
+    reaction.textContent = event.target === 'robo'
+      ? 'ϟ ROBO aktivizohet!' : '✦ BOBO të përshëndet!';
+    reaction.hidden = false;
+    timer = setTimeout(clearReaction, 2600);
+  }
+  latestReaction = event?.id;
+  initialized = true;
+}
+
+function clearReaction() {
+  clearTimeout(timer);
+  stage.classList.remove('react-robo', 'react-bobo');
+  reaction.hidden = true;
+}
+
+if (/^[a-f0-9]{32}$/.test(room ?? '')) {
+  const events = new EventSource('/events?' + query);
+  events.onmessage = ({ data }) => {
+    connection.textContent = 'Skena e lidhur';
+    connection.classList.add('online');
+    render(JSON.parse(data));
+  };
+  events.onerror = () => {
+    connection.textContent = 'Po rilidhemi me skenën…';
+    connection.classList.remove('online');
+  };
+}
+
+async function submit(path, comment) {
+  try {
+    const response = await fetch(path + '?' + query, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ comment }),
+    });
+    if (!response.ok) {
+      const result = await response.json();
+      throw new Error(result.error ?? 'Veprimi nuk u krye.');
+    }
+    return true;
+  } catch (error) {
+    connection.textContent = error.message;
+    connection.classList.remove('online');
+    return false;
+  }
+}
+
+document.querySelectorAll('[data-comment]').forEach((button) => {
+  button.addEventListener('click', () => submit('/comment', button.dataset.comment));
+});
+byId('comment-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const original = commentInput.value;
+  if (!original.trim()) {
+    commentInput.focus();
+    return;
+  }
+  if (await submit('/comment', original) && commentInput.value === original) commentInput.value = '';
+});
+byId('reset').addEventListener('click', () => submit('/reset'));
+byId('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(stageUrl.href);
+    connection.textContent = 'Lidhja e skenës u kopjua.';
+  } catch {
+    window.prompt('Kopjo lidhjen e skenës', stageUrl.href);
+  }
+});

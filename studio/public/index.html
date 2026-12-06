@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ROBO &amp; BOBO — LIVE Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="ROBO dhe BOBO Studio"><span class="brand-icon" aria-hidden="true">◈</span> ROBO<span class="amp">&amp;</span>BOBO <small>STUDIO</small></a>
+    <div class="mode"><i></i> SIMULIM</div>
+  </header>
+  <main class="dashboard">
+    <div class="workspace">
+      <section class="preview" aria-labelledby="preview-title">
+        <header class="section-head">
+          <h1 id="preview-title">Skena e transmetimit</h1>
+          <div class="preview-actions"><span class="format">9:16</span><a id="open-stage" href="/stage" target="_blank" rel="noopener">Hap skenën ↗</a></div>
+        </header>
+        <div class="stage-well">
+          <div class="stage">
+            <div class="stage-top">
+              <span class="live"><i></i> LIVE SHOW</span>
+              <p class="show-title"><span>ROBO</span><b>&amp;</b><span>BOBO</span></p>
+              <p class="stage-subtitle">DY ROBOTË · NJË SKENË</p>
+            </div>
+            <div class="reaction" id="reaction" role="status" hidden></div>
+            <div class="stage-bottom">
+              <div class="character robo"><strong>ROBO</strong><span>!robo</span></div>
+              <div class="character bobo"><strong>BOBO</strong><span>!bobo</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <aside class="controls" aria-label="Paneli i kontrollit">
+        <section class="card simulator">
+          <div class="card-heading"><div class="card-icon" aria-hidden="true">⌁</div><div><h2>Simulo një koment</h2><p>Provo si reagojnë personazhet në skenë.</p></div></div>
+          <div class="quick-actions">
+            <button type="button" class="quick robo" data-comment="!robo"><span aria-hidden="true">ϟ</span> !robo</button>
+            <button type="button" class="quick bobo" data-comment="!bobo"><span aria-hidden="true">✦</span> !bobo</button>
+          </div>
+          <form id="comment-form">
+            <label for="comment">Komenti yt</label>
+            <div class="input-row"><input id="comment" maxlength="120" required placeholder="p.sh. !robo Përshëndetje!" autocomplete="off"><button type="submit" class="primary">Dërgo <span aria-hidden="true">↗</span></button></div>
+          </form>
+          <div class="connection" id="connection" role="status">Duke u lidhur me skenën…</div>
+        </section>
+        <section class="card scores" aria-labelledby="scores-title">
+          <h2 id="scores-title">Reagimet</h2>
+          <div class="score-grid">
+            <div class="score robo"><span><i></i> ROBO</span><strong id="score-robo">0</strong></div>
+            <div class="score bobo"><span><i></i> BOBO</span><strong id="score-bobo">0</strong></div>
+          </div>
+        </section>
+        <section class="card activity">
+          <div class="activity-head"><h2>Aktiviteti</h2><button id="reset" type="button" disabled>Pastro sesionin</button></div>
+          <p id="empty">Komentet e simuluara shfaqen këtu.</p>
+          <ul id="activity" aria-label="Komentet e fundit"></ul>
+        </section>
+        <section class="card broadcast">
+          <div><h2>Burimi për OBS</h2><p>Browser Source · 1080 × 1920</p></div>
+          <button type="button" id="copy">Kopjo lidhjen</button>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
