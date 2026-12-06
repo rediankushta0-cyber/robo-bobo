@@ -15,4 +15,4 @@ Shtyp **Aktivizo zërin** një herë në pamjen ku dëshiron ta dëgjosh. Shflet
 
 ## Dialogët komikë
 
-Shkruaj një koment të zakonshëm për të luajtur dy replika me titra. Versioni demo zgjedh dialogë të regjistruar sipas fjalëve kyçe për punën, ushqimin, paratë ose gjumin. Për tema të tjera përdor një dialog të përgjithshëm. Komandat `!robo` dhe `!bobo` luajnë reagimet e shkurtra.
+Shkruaj një koment të zakonshëm për të luajtur katër replika me titra. Versioni demo zgjedh dialogë të regjistruar sipas fjalëve kyçe për punën, ushqimin, paratë ose gjumin. Për tema të tjera përdor një dialog të përgjithshëm. Komandat `!robo` dhe `!bobo` luajnë reagimet e shkurtra.

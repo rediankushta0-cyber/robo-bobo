@@ -26,7 +26,7 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const route = url.pathname;
   const asset = assets.get(route) ?? (
-    /^\/dialogue\/(work|food|money|sleep|default)-(robo|bobo)\.mp3$/.test(route)
+    /^\/dialogue\/(work|food|money|sleep|default)-(robo|bobo)(?:-2)?\.mp3$/.test(route)
       ? [route.slice(1), 'audio/mpeg'] : undefined
   );
   if (req.method === 'GET' && asset) {
