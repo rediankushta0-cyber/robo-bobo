@@ -127,3 +127,13 @@ input::placeholder { color: #a097af; }
   white-space: nowrap;
 }
 .sound[aria-pressed="true"] { border-color: #9c84cc; }
+
+.reaction.dialogue {
+  top: auto;
+  bottom: 23%;
+  width: 88%;
+  border-radius: 2.5cqw;
+  font-size: 4cqw;
+  line-height: 1.3;
+  text-align: center;
+}

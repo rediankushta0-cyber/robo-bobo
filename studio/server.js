@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { comedyReply } from './jokes.js';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
@@ -24,8 +25,12 @@ const emit = (client, state) => {
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const route = url.pathname;
-  if (req.method === 'GET' && assets.has(route)) {
-    const [file, type] = assets.get(route);
+  const asset = assets.get(route) ?? (
+    /^\/dialogue\/(work|food|money|sleep|default)-(robo|bobo)\.mp3$/.test(route)
+      ? [route.slice(1), 'audio/mpeg'] : undefined
+  );
+  if (req.method === 'GET' && asset) {
+    const [file, type] = asset;
     try {
       const content = await readFile(new URL('./public/' + file, import.meta.url));
       res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type });
@@ -88,7 +93,8 @@ const server = createServer(async (req, res) => {
     if (!comment || comment.length > 120) return send(res, 400, { error: 'Shkruaj 1–120 karaktere.' });
     const target = /^!(robo|bobo)(?=\s|$)/i.exec(comment)?.[1].toLowerCase();
     if (target) channel.state[target]++;
-    channel.state.events.unshift({ comment, target, id: crypto.randomUUID(), time: Date.now() });
+    const dialogue = !target && !comment.startsWith('!') ? comedyReply(comment) : undefined;
+    channel.state.events.unshift({ comment, target, dialogue, id: crypto.randomUUID(), time: Date.now() });
     channel.state.events.length = Math.min(channel.state.events.length, 20);
   }
   for (const client of channel.clients) emit(client, channel.state);

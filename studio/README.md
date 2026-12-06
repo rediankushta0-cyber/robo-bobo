@@ -12,3 +12,7 @@ Paneli dhe burimi OBS përdorin të njëjtën dhomë. Ruaje lidhjen e dhomës p�
 ## Zëri
 
 Shtyp **Aktivizo zërin** një herë në pamjen ku dëshiron ta dëgjosh. Shfletuesit kërkojnë një klikim për të lejuar audion. Për OBS, hap **Interact** te Browser Source, aktivizo zërin në skenë dhe kontrollo nivelin te **Audio Mixer**. Mbaje audion të fikur në panel kur OBS merr zërin nga skena. Pas rifreskimit të skenës, aktivizoje përsëri.
+
+## Dialogët komikë
+
+Shkruaj një koment të zakonshëm për të luajtur dy replika me titra. Versioni demo zgjedh dialogë të regjistruar sipas fjalëve kyçe për punën, ushqimin, paratë ose gjumin. Për tema të tjera përdor një dialog të përgjithshëm. Komandat `!robo` dhe `!bobo` luajnë reagimet e shkurtra.

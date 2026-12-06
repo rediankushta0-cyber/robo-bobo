@@ -27,6 +27,8 @@ let audioContext;
 let audioSource;
 let voiceClips;
 let soundEnabled = false;
+let reactionVersion = 0;
+const dialogueClips = new Map();
 
 function stopVoice() {
   audioSource?.stop();
@@ -96,12 +98,15 @@ function render(state) {
   }));
 
   const event = state.events[0];
-  if (!event) {
+  if (!event || (initialized && event.id !== latestReaction && (event.target || event.dialogue))) {
+    reactionVersion++;
     clearReaction();
     stopVoice();
   }
+  if (initialized && event?.dialogue && event.id !== latestReaction) {
+    playDialogue(event.dialogue, reactionVersion);
+  }
   if (initialized && event?.target && event.id !== latestReaction) {
-    clearReaction();
     stage.classList.add('react-' + event.target);
     reaction.className = 'reaction ' + event.target;
     reaction.textContent = event.target === 'robo'
@@ -114,6 +119,34 @@ function render(state) {
   }
   latestReaction = event?.id;
   initialized = true;
+}
+
+async function playDialogue(lines, version) {
+  const clips = soundEnabled ? await Promise.all(lines.map(async (line) => {
+    try {
+      if (!dialogueClips.has(line.audio)) {
+        const response = await fetch(line.audio);
+        if (!response.ok) return undefined;
+        dialogueClips.set(line.audio, await audioContext.decodeAudioData(await response.arrayBuffer()));
+      }
+      return dialogueClips.get(line.audio);
+    } catch {
+      return undefined;
+    }
+  })) : [];
+  for (const [index, line] of lines.entries()) {
+    if (version !== reactionVersion) return;
+    clearReaction();
+    stage.classList.add('react-' + line.speaker);
+    reaction.className = 'reaction dialogue ' + line.speaker;
+    reaction.textContent = line.speaker.toUpperCase() + ' · ' + line.text;
+    reaction.hidden = false;
+    const clip = soundEnabled ? clips[index] : undefined;
+    if (clip) playVoice(clip);
+    const duration = clip ? clip.duration * 1000 : Math.max(2800, line.text.length * 52);
+    await new Promise((resolve) => setTimeout(resolve, duration + 250));
+  }
+  if (version === reactionVersion) clearReaction();
 }
 
 function clearReaction() {
