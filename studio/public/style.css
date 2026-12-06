@@ -111,3 +111,19 @@ input::placeholder { color: #a097af; }
 @media (max-width: 740px) { .workspace { grid-template-columns: 1fr; } .dashboard { max-width: 550px; } }
 @media (max-width: 380px) { .dashboard { padding-inline: 12px; } .section-head { padding-inline: 12px; } .format { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+
+.sound {
+  position: absolute;
+  bottom: 17%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #f3eaff;
+  border: 1px solid #6f5594;
+  border-radius: 50px;
+  background: #171023ed;
+  padding: 1.8cqw 3.8cqw;
+  font-size: 3cqw;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sound[aria-pressed="true"] { border-color: #9c84cc; }

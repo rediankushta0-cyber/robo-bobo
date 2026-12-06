@@ -22,6 +22,62 @@ const activity = byId('activity');
 let initialized = false;
 let latestReaction;
 let timer;
+const sound = byId('sound');
+let audioContext;
+let audioSource;
+let voiceClips;
+let soundEnabled = false;
+
+function stopVoice() {
+  audioSource?.stop();
+  audioSource = undefined;
+}
+
+async function toggleSound() {
+  if (soundEnabled) {
+    stopVoice();
+    soundEnabled = false;
+    sound.setAttribute('aria-pressed', 'false');
+    sound.textContent = 'Aktivizo zërin';
+    return;
+  }
+  sound.disabled = true;
+  try {
+    audioContext ??= new AudioContext();
+    const resume = audioContext.resume();
+    voiceClips ??= Promise.all(['robo', 'bobo'].map(async (name) => {
+      const response = await fetch('/' + name + '.mp3');
+      if (!response.ok) throw new Error('Zëri nuk u ngarkua.');
+      return [name, await audioContext.decodeAudioData(await response.arrayBuffer())];
+    })).then(Object.fromEntries);
+    const [, clips] = await Promise.all([resume, voiceClips]);
+    soundEnabled = true;
+    sound.setAttribute('aria-pressed', 'true');
+    sound.textContent = 'Çaktivizo zërin';
+    // Give immediate audio feedback from the same clips used for reactions.
+    playVoice(clips.robo);
+  } catch {
+    voiceClips = undefined;
+    sound.textContent = 'Provo përsëri zërin';
+  } finally {
+    sound.disabled = false;
+  }
+}
+
+function playVoice(clip) {
+  stopVoice();
+  const source = audioContext.createBufferSource();
+  source.buffer = clip;
+  source.connect(audioContext.destination);
+  source.onended = () => {
+    source.disconnect();
+    if (audioSource === source) audioSource = undefined;
+  };
+  source.start();
+  audioSource = source;
+}
+
+sound.addEventListener('click', toggleSound);
 
 function render(state) {
   byId('score-robo').textContent = state.robo;
@@ -40,7 +96,10 @@ function render(state) {
   }));
 
   const event = state.events[0];
-  if (!event) clearReaction();
+  if (!event) {
+    clearReaction();
+    stopVoice();
+  }
   if (initialized && event?.target && event.id !== latestReaction) {
     clearReaction();
     stage.classList.add('react-' + event.target);
@@ -48,6 +107,9 @@ function render(state) {
     reaction.textContent = event.target === 'robo'
       ? 'ϟ ROBO aktivizohet!' : '✦ BOBO të përshëndet!';
     reaction.hidden = false;
+    if (soundEnabled) voiceClips.then((clips) => {
+      if (soundEnabled && latestReaction === event.id) playVoice(clips[event.target]);
+    });
     timer = setTimeout(clearReaction, 2600);
   }
   latestReaction = event?.id;

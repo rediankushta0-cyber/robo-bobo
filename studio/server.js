@@ -6,6 +6,8 @@ const assets = new Map([
   ['/stage', ['index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']],
   ['/app.js', ['app.js', 'text/javascript']],
+  ['/robo.mp3', ['robo.mp3', 'audio/mpeg']],
+  ['/bobo.mp3', ['bobo.mp3', 'audio/mpeg']],
   ['/stage.webp', ['stage.webp', 'image/webp']],
 ]);
 const channels = new Map();
@@ -26,7 +28,7 @@ const server = createServer(async (req, res) => {
     const [file, type] = assets.get(route);
     try {
       const content = await readFile(new URL('./public/' + file, import.meta.url));
-      res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' });
+      res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type });
       return res.end(content);
     } catch (error) {
       console.error(error.message);
